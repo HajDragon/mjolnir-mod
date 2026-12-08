@@ -1,7 +1,10 @@
 package io.github.hajdragon.mjolnir;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -9,7 +12,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -24,7 +29,7 @@ public class Mjolnir implements ModInitializer {
 	public static final float DAMAGE = 12.0F;
 
 	public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("mjolnir"));
-	public static final Item ITEM = Registry.register(BuiltInRegistries.ITEM, ITEM_KEY, new Item(new Item.Properties()
+	public static final Item ITEM = Registry.register(BuiltInRegistries.ITEM, ITEM_KEY, new MjolnirItem(new Item.Properties()
 		.setId(ITEM_KEY)
 		.stacksTo(1)
 		.rarity(Rarity.EPIC)
@@ -37,9 +42,25 @@ public class Mjolnir implements ModInitializer {
 			.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -3.2, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 			.build())));
 
+	public static final ResourceKey<EntityType<?>> ENTITY_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("mjolnir"));
+	public static final EntityType<ThrownMjolnir> ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, ENTITY_KEY,
+		EntityType.Builder.<ThrownMjolnir>of(ThrownMjolnir::new, MobCategory.MISC)
+			.sized(0.6F, 0.6F)
+			.noLootTable()
+			.noSave()
+			.noSummon()
+			.fireImmune()
+			.clientTrackingRange(6)
+			.updateInterval(1)
+			.build(ENTITY_KEY));
+
+	// Registered here, at startup: saved player data drops attachment types that are not registered yet.
+	public static final AttachmentType<InFlight> IN_FLIGHT = AttachmentRegistry.create(id("in_flight"), builder -> builder.persistent(InFlight.CODEC).copyOnDeath());
+
 	@Override
 	public void onInitialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.MACE, ITEM));
+		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(InFlight::tick));
 	}
 
 	public static Identifier id(String path) {

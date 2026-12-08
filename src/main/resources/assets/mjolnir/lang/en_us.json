@@ -1,4 +1,5 @@
 {
 	"item.mjolnir.mjolnir": "Mjolnir",
+	"item.mjolnir.mjolnir.inventory_full": "Free an inventory slot to get Mjolnir back",
 	"entity.mjolnir.mjolnir": "Mjolnir"
 }
