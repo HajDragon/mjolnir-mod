@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="128" alt="Mjolnir"></p>
+
 # Mjolnir
 
 A Fabric mod for Minecraft 26.2 that adds Mjolnir, a hammer you can throw. It comes back to you and calls down lightning.
