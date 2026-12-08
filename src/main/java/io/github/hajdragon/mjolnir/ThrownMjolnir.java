@@ -7,8 +7,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +29,7 @@ public class ThrownMjolnir extends ThrowableItemProjectile {
 	// Water slows the hammer, so it might never cover the full range.
 	private static final int MAX_OUTWARD_TICKS = 60;
 	private static final double RETURN_SPEED = 2.0;
+	private static final int LIGHTNING_COOLDOWN_TICKS = 5 * 20;
 
 	private Vec3 origin = Vec3.ZERO;
 
@@ -96,8 +101,35 @@ public class ThrownMjolnir extends ThrowableItemProjectile {
 		super.onHitEntity(hitResult);
 
 		if (this.level() instanceof ServerLevel level) {
-			hitResult.getEntity().hurtServer(level, this.damageSources().thrown(this, this.getOwner()), Mjolnir.DAMAGE);
+			Entity target = hitResult.getEntity();
+			target.hurtServer(level, this.damageSources().thrown(this, this.getOwner()), Mjolnir.DAMAGE);
 			this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 0.7F);
+
+			if (this.getOwner() instanceof ServerPlayer owner) {
+				strikeLightning(level, owner, target);
+			}
+		}
+	}
+
+	private static void strikeLightning(ServerLevel level, ServerPlayer owner, Entity target) {
+		// Lightning ignores the PvP setting, so check it here.
+		if (target instanceof Player player && !owner.canHarmPlayer(player)) {
+			return;
+		}
+
+		long now = level.getGameTime();
+
+		if (now < owner.getAttachedOrElse(Mjolnir.LIGHTNING_READY_AT, 0L)) {
+			return;
+		}
+
+		LightningBolt lightning = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+
+		if (lightning != null) {
+			lightning.snapTo(target.position());
+			lightning.setCause(owner);
+			level.addFreshEntity(lightning);
+			owner.setAttached(Mjolnir.LIGHTNING_READY_AT, now + LIGHTNING_COOLDOWN_TICKS);
 		}
 	}
 

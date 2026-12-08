@@ -1,5 +1,6 @@
 package io.github.hajdragon.mjolnir;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -56,6 +57,8 @@ public class Mjolnir implements ModInitializer {
 
 	// Registered here, at startup: saved player data drops attachment types that are not registered yet.
 	public static final AttachmentType<InFlight> IN_FLIGHT = AttachmentRegistry.create(id("in_flight"), builder -> builder.persistent(InFlight.CODEC).copyOnDeath());
+	/** Game time at which the player's next thrown hit may strike lightning again. */
+	public static final AttachmentType<Long> LIGHTNING_READY_AT = AttachmentRegistry.create(id("lightning_ready_at"), builder -> builder.persistent(Codec.LONG).copyOnDeath());
 
 	@Override
 	public void onInitialize() {

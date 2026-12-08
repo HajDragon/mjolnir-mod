@@ -1,7 +1,9 @@
 package io.github.hajdragon.mjolnir.test;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import io.github.hajdragon.mjolnir.InFlight;
 import io.github.hajdragon.mjolnir.Mjolnir;
@@ -74,6 +76,8 @@ public class MjolnirGameTest {
 		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 5, 4));
 		golem.setNoGravity(true);
 		float health = golem.getHealth();
+		// Keep lightning on cooldown to measure the hammer alone.
+		player.setAttached(Mjolnir.LIGHTNING_READY_AT, Long.MAX_VALUE);
 		throwHammer(helper, player);
 		helper.runAfterDelay(30, () -> {
 			helper.assertValueEqual(health - golem.getHealth(), 12.0F, "damage dealt");
@@ -183,6 +187,38 @@ public class MjolnirGameTest {
 			helper.assertTrue(loaded.hasAttached(Mjolnir.IN_FLIGHT), "flight should be in the player's save data");
 			helper.runAfterDelay(2, () -> finish(helper, loaded));
 		});
+	}
+
+	@GameTest(maxTicks = 200)
+	public void lightningHasFiveSecondCooldown(GameTestHelper helper) {
+		ServerPlayer player = thrower(helper, 0);
+		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 5, 4));
+		golem.setNoGravity(true);
+		Set<UUID> bolts = new HashSet<>();
+		helper.onEachTick(() -> helper.getEntities(EntityTypes.LIGHTNING_BOLT).forEach(bolt -> bolts.add(bolt.getUUID())));
+		throwHammer(helper, player);
+		helper.runAfterDelay(40, () -> {
+			helper.assertValueEqual(bolts.size(), 1, "bolts after the first hit");
+			throwHammer(helper, player);
+		});
+		helper.runAfterDelay(80, () -> {
+			helper.assertValueEqual(bolts.size(), 1, "bolts after a hit during the cooldown");
+			helper.assertTrue(golem.getHealth() < golem.getMaxHealth() - 20.0F, "the second throw should still hit");
+		});
+		helper.runAfterDelay(115, () -> throwHammer(helper, player));
+		helper.runAfterDelay(155, () -> {
+			helper.assertValueEqual(bolts.size(), 2, "bolts after the cooldown");
+			finish(helper, player);
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void blockHitHasNoLightning(GameTestHelper helper) {
+		ServerPlayer player = thrower(helper, 0);
+		helper.setBlock(new BlockPos(4, 7, 4), Blocks.STONE);
+		helper.onEachTick(() -> helper.assertEntityNotPresent(EntityTypes.LIGHTNING_BOLT));
+		throwHammer(helper, player);
+		helper.runAfterDelay(30, () -> finish(helper, player));
 	}
 
 	/** A player at the bottom of the test area, looking straight up, with one hammer in the given hotbar slot. */

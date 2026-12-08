@@ -10,6 +10,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 
 public class MjolnirClientGameTest implements FabricClientGameTest {
 	@Override
@@ -41,14 +42,16 @@ public class MjolnirClientGameTest implements FabricClientGameTest {
 			context.waitFor(mc -> !mc.level.getEntitiesOfClass(ThrownMjolnir.class, mc.player.getBoundingBox().inflate(40.0)).isEmpty());
 			context.waitTicks(2);
 			context.takeScreenshot("thrown");
+			context.waitFor(mc -> !mc.level.getEntitiesOfClass(LightningBolt.class, mc.player.getBoundingBox().inflate(40.0)).isEmpty());
+			context.takeScreenshot("lightning");
 			context.waitFor(mc -> mc.player.getMainHandItem().is(Mjolnir.ITEM));
 			context.waitTicks(10);
 			context.takeScreenshot("returned");
 
 			float golemHealth = game.getServer().computeOnServer(server -> server.overworld().getEntities(EntityTypes.IRON_GOLEM, golem -> true).getFirst().getHealth());
 
-			if (golemHealth != 88.0F) {
-				throw new AssertionError("Golem should have taken 12 damage, health is " + golemHealth);
+			if (golemHealth > 88.0F) {
+				throw new AssertionError("Golem should have taken at least 12 damage, health is " + golemHealth);
 			}
 		}
 	}
