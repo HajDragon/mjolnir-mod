@@ -173,6 +173,27 @@ public class MjolnirGameTest {
 	}
 
 	@GameTest(maxTicks = 100)
+	public void survivesLeavingTheEnd(GameTestHelper helper) {
+		// The End exit portal replaces the player object instead of teleporting it.
+		ServerPlayer player = thrower(helper, 0);
+		throwHammer(helper, player);
+		ServerPlayer respawned = helper.getLevel().getServer().getPlayerList().respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
+		helper.runAfterDelay(60, () -> finish(helper, respawned));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void offhandThrowReturnsToOffhand(GameTestHelper helper) {
+		ServerPlayer player = thrower(helper, 0);
+		player.setItemInHand(InteractionHand.OFF_HAND, player.getMainHandItem().copyAndClear());
+		throwHammer(helper, player, InteractionHand.OFF_HAND);
+		helper.assertTrue(player.getOffhandItem().isEmpty(), "offhand should be empty while flying");
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(player.getOffhandItem().is(Mjolnir.ITEM), "hammer should be back in the offhand");
+			finish(helper, player);
+		});
+	}
+
+	@GameTest(maxTicks = 100)
 	public void survivesLogoutAndRestart(GameTestHelper helper) {
 		ServerPlayer player = thrower(helper, 0);
 		ThrownMjolnir hammer = throwHammer(helper, player);
@@ -232,8 +253,12 @@ public class MjolnirGameTest {
 	}
 
 	private static ThrownMjolnir throwHammer(GameTestHelper helper, ServerPlayer player) {
-		ItemStack stack = player.getMainHandItem();
-		stack.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		return throwHammer(helper, player, InteractionHand.MAIN_HAND);
+	}
+
+	private static ThrownMjolnir throwHammer(GameTestHelper helper, ServerPlayer player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		stack.use(helper.getLevel(), player, hand);
 		stack.releaseUsing(helper.getLevel(), player, stack.getUseDuration(player) - 20);
 		player.stopUsingItem();
 		InFlight flight = player.getAttached(Mjolnir.IN_FLIGHT);
