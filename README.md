@@ -17,6 +17,16 @@ While it is in the air, the hammer is stored with your player data. You get it b
 
 A hammer in your inventory drops on death like any other item. Each player can have one hammer in the air at a time.
 
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/04-lightning.jpg" width="100%" alt="A thrown Mjolnir striking a husk with lightning at sunset"><br><em>Lightning on a thrown hit</em></p>
+
+| | |
+|:---:|:---:|
+| ![Mjolnir held in first person](docs/screenshots/01-first-person.jpg)<br>First person | ![A player holding Mjolnir](docs/screenshots/02-third-person.jpg)<br>Third person |
+| ![Mjolnir flying towards a husk](docs/screenshots/03-throw.jpg)<br>Throw | ![Mjolnir flying towards the camera, away from the player](docs/screenshots/07-throw-front.jpg)<br>Throw from the front |
+| ![Crafting table with the Mjolnir recipe](docs/screenshots/05-recipe.jpg)<br>Recipe | ![Mjolnir tooltip: 12 attack damage, 0.8 attack speed, unbreakable](docs/screenshots/06-tooltip.jpg)<br>Tooltip |
+
 ## Recipe
 
 | | | |
