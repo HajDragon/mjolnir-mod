@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "mjolnir-test",
+	"version": "1.0.0",
+	"name": "Mjolnir Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"io.github.hajdragon.mjolnir.test.MjolnirGameTest"
+		],
+		"fabric-client-gametest": [
+			"io.github.hajdragon.mjolnir.test.MjolnirClientGameTest"
+		]
+	},
+	"depends": {
+		"mjolnir": "*"
+	}
+}
