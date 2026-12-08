@@ -1,3 +1,47 @@
 # Mjolnir
 
-A Fabric mod for Minecraft 26.2 that adds a throwable hammer.
+A Fabric mod for Minecraft 26.2 that adds Mjolnir, a hammer you can throw. It comes back to you and calls down lightning.
+
+## Features
+
+- **Melee:** 12 attack damage with a slow swing (0.8 attack speed). Unbreakable, fire resistant and epic rarity. Found in the Combat creative tab.
+- **Throw:** hold right click for at least half a second, then release. The hammer flies straight and deals 12 damage to what it hits.
+- **Return:** it comes back after hitting an entity or block, or after 32 blocks. It returns to the slot you threw it from, or to another free slot if that one is taken.
+- **Lightning:** hitting an entity with a throw strikes it with lightning, at most once every 5 seconds. You can keep throwing during the cooldown. Lightning can hurt you too if you stand within a few blocks of the target.
+
+### You cannot lose a thrown hammer
+
+While it is in the air, the hammer is stored with your player data. You get it back if it falls into the void, if you log out, change dimension or the server restarts, and after you respawn if you die. If your inventory is full, it waits until you free a slot.
+
+A hammer in your inventory drops on death like any other item. Each player can have one hammer in the air at a time.
+
+## Recipe
+
+| | | |
+|---|---|---|
+| Iron Block | Nether Star | Iron Block |
+| Iron Block | Stick | Iron Block |
+| Iron Block | Stick | |
+
+## Install
+
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for Minecraft 26.2.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 and `mjolnir-1.0.0.jar` in your `mods` folder.
+
+For multiplayer, the mod and Fabric API must be installed on both the server and every client.
+
+## Build
+
+Requires Java 25.
+
+```
+./gradlew build
+```
+
+The jar is written to `build/libs/`. The build also runs the server game tests. `./gradlew runClientGameTest` runs the in-game client test.
+
+The model source is `art/mjolnir.bbmodel` (Blockbench).
+
+## License
+
+[CC0 1.0](LICENSE)
