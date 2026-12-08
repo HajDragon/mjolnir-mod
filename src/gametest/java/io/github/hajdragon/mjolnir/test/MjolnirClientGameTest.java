@@ -6,16 +6,23 @@ import io.github.hajdragon.mjolnir.ThrownMjolnir;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 
 public class MjolnirClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		TestWorldSave save;
+
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
+			save = game.getWorldSave();
 			game.getServer().runCommand("gamemode survival @a");
 			game.getServer().runCommand("give @a mjolnir:mjolnir");
 			game.getServer().runCommand("execute at @p run summon item ~1 ~1 ~4 {Item:{id:\"mjolnir:mjolnir\"},PickupDelay:32767}");
@@ -52,6 +59,28 @@ public class MjolnirClientGameTest implements FabricClientGameTest {
 
 			if (golemHealth > 88.0F) {
 				throw new AssertionError("Golem should have taken at least 12 damage, health is " + golemHealth);
+			}
+
+			context.runOnClient(mc -> {
+				CreativeModeTabs.tryRebuildTabContents(mc.level.enabledFeatures(), false, mc.level.registryAccess());
+
+				if (!BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.COMBAT).contains(new ItemStack(Mjolnir.ITEM))) {
+					throw new AssertionError("Mjolnir is missing from the Combat tab");
+				}
+			});
+
+			// Leave the world while the hammer is in the air.
+			context.getInput().lookAt(0.0F, -90.0F);
+			context.getInput().holdMouseFor(InputConstants.MOUSE_BUTTON_RIGHT, 20);
+			context.waitFor(mc -> mc.player.getMainHandItem().isEmpty());
+		}
+
+		try (TestSingleplayerContext game = save.open()) {
+			context.waitTicks(10);
+			int hammers = game.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().countItem(Mjolnir.ITEM));
+
+			if (hammers != 1) {
+				throw new AssertionError("Expected 1 hammer after reopening the world, found " + hammers);
 			}
 		}
 	}
