@@ -25,6 +25,9 @@ loom {
 	}
 }
 
+// Code that differs between Minecraft versions: src/client/java-26.2 serves 26.2 and 26.3, src/client/java-26.4 serves 26.4.
+sourceSets.client.java.srcDir(project.minecraft_version in ["26.2", "26.3"] ? "src/client/java-26.2" : "src/client/java-26.4")
+
 fabricApi {
 	configureTests {
 		createSourceSet = true
