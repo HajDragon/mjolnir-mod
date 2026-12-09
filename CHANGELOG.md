@@ -2,6 +2,17 @@
 
 All notable changes to Mjolnir are listed here.
 
+## [1.2.0] - 2026-12-09
+
+### Added
+- Support for Minecraft 26.4 (Fabric API 0.169.3+26.4 or newer). Jars: `mjolnir-1.2.0+26.4.jar`, `mjolnir-1.2.0+26.3.jar` and `mjolnir-1.2.0+26.2.jar`.
+
+### Fixed
+- A thrown hammer that flew into a chunk outside the simulation distance froze there and did not come back until you moved away or logged out. It now returns to you right away.
+
+### Changed
+- The project builds for 26.4 by default. Build for older versions with `-Pminecraft_version=26.3` or `-Pminecraft_version=26.2`.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added
@@ -28,5 +39,6 @@ First release, for Minecraft 26.2.
 - A thrown hammer can't be lost or duplicated. You get it back after dying, logging out, changing dimension, a server restart or falling into the void, and it waits for a free slot if your inventory is full.
 - Recipe: 5 iron blocks, 1 nether star and 2 sticks.
 
+[1.2.0]: https://github.com/HajDragon/mjolnir-mod/releases/tag/v1.2.0
 [1.1.0]: https://github.com/HajDragon/mjolnir-mod/releases/tag/v1.1.0
 [1.0.0]: https://github.com/HajDragon/mjolnir-mod/releases/tag/v1.0.0

@@ -2,7 +2,7 @@
 
 # Mjolnir
 
-A Fabric mod for Minecraft 26.3 and 26.2 that adds Mjolnir, a hammer you can throw. It comes back to you and calls down lightning.
+A Fabric mod for Minecraft 26.4, 26.3 and 26.2 that adds Mjolnir, a hammer you can throw. It comes back to you and calls down lightning.
 
 ## Features
 
@@ -41,8 +41,9 @@ Download the jar for your Minecraft version from the [latest release](https://gi
 
 | Minecraft | Jar |
 |---|---|
-| 26.3 | `mjolnir-1.1.0+26.3.jar` |
-| 26.2 | `mjolnir-1.1.0+26.2.jar` |
+| 26.4 | `mjolnir-1.2.0+26.4.jar` |
+| 26.3 | `mjolnir-1.2.0+26.3.jar` |
+| 26.2 | `mjolnir-1.2.0+26.2.jar` |
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for your Minecraft version.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for the same Minecraft version and the Mjolnir jar in your `mods` folder.
@@ -57,7 +58,7 @@ Requires Java 25.
 ./gradlew build
 ```
 
-This builds for 26.3. Add `-Pminecraft_version=26.2` to any Gradle command to build or run for 26.2 instead. The jar is written to `build/libs/`, with the Minecraft version in its name. The build also runs the server game tests. `./gradlew runClientGameTest` runs the in-game client test.
+This builds for 26.4. Add `-Pminecraft_version=26.3` or `-Pminecraft_version=26.2` to any Gradle command to build or run for an older version instead. The jar is written to `build/libs/`, with the Minecraft version in its name. The build also runs the server game tests. `./gradlew runClientGameTest` runs the in-game client test.
 
 The model source is `art/mjolnir.bbmodel` (Blockbench).
 
