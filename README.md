@@ -61,6 +61,10 @@ This builds for 26.3. Add `-Pminecraft_version=26.2` to any Gradle command to bu
 
 The model source is `art/mjolnir.bbmodel` (Blockbench).
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## License
 
 [CC0 1.0](LICENSE)
