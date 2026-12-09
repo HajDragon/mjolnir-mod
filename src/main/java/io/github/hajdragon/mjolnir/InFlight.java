@@ -23,11 +23,15 @@ public record InFlight(ItemStack stack, int slot, UUID hammer) {
 		UUIDUtil.CODEC.fieldOf("hammer").forGetter(InFlight::hammer)
 	).apply(instance, InFlight::new));
 
-	/** Returns the hammer when its entity is gone for any reason: void, unload, logout, restart or dimension change. */
+	/**
+	 * Returns the hammer when its entity is gone for any reason: void, unload, logout, restart or dimension change.
+	 * A hammer frozen in a chunk outside the simulation distance counts as gone; it discards itself if it ticks again.
+	 */
 	static void tick(ServerPlayer player) {
 		InFlight flight = player.getAttached(Mjolnir.IN_FLIGHT);
 
-		if (flight != null && !(player.level().getEntity(flight.hammer) instanceof ThrownMjolnir hammer && hammer.closerThan(player, MAX_DISTANCE))) {
+		if (flight != null && !(player.level().getEntity(flight.hammer) instanceof ThrownMjolnir hammer && hammer.closerThan(player, MAX_DISTANCE)
+				&& player.level().isPositionEntityTicking(hammer.blockPosition()))) {
 			giveBack(player);
 		}
 	}
